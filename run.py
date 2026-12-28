@@ -1,58 +1,55 @@
-"""
-This example run script shows how to run the Facebook.com scraper defined in ./facebook.py
-It scrapes data and saves it to ./results/
+"""Run one scraper function with named arguments supplied as JSON."""
 
-To run this script set the env variable $SCRAPFLY_KEY with your scrapfly API key:
-$ export $SCRAPFLY_KEY="your key from https://scrapfly.io/dashboard"
-"""
-
+import argparse
 import asyncio
 import json
-from pathlib import Path
-import facebook
+import os
+import sys
+from contextlib import redirect_stdout
+from datetime import date
+from decimal import Decimal
+from uuid import uuid4
 
-output = Path(__file__).parent / "results"
-output.mkdir(exist_ok=True)
-
-facebook.BASE_CONFIG["cache"] = False
+from preview import Example
 
 
-async def run():
+class Scraper:
+    @staticmethod
+    def encode(value):
+        if isinstance(value, date):
+            return value.isoformat()
+        if isinstance(value, Decimal):
+            return str(value)
+        raise TypeError(f"Unsupported output type: {type(value).__name__}")
 
-    page_data = await facebook.scrape_facebook_page(
-        page_urls=[
-            "https://www.facebook.com/bbcnews",
-            "https://www.facebook.com/adidas/",
-            "https://www.facebook.com/copperkettleyqr/",
-        ]
-    )
-    with open(output.joinpath("pages.json"), "w", encoding="utf-8") as file:
-        json.dump(page_data, file, indent=2, ensure_ascii=False)
+    @staticmethod
+    async def run(name: str, inputs: dict):
+        import facebook as scraper
 
-    print("running Facebook scrape and saving results to ./results directory")
-
-    marketplace_data = await facebook.scrape_marketplace_listings(
-        query="electronics",
-    )
-    with open(output.joinpath("marketplace.json"), "w", encoding="utf-8") as file:
-        json.dump(marketplace_data, file, indent=2, ensure_ascii=False)
-
-    events_data = await facebook.scrape_facebook_events(event_name="New York, NY")
-    with open(output.joinpath("events.json"), "w", encoding="utf-8") as file:
-        json.dump(events_data, file, indent=2, ensure_ascii=False)
-
-    group_data = await facebook.scrape_group_posts(
-        group_urls=[
-            "https://www.facebook.com/groups/instantpotcommunity",
-            "https://www.facebook.com/groups/dotnetdevelopers",
-            "https://www.facebook.com/groups/airfryerrecipesuk",
-        ]
-    )
-    with open(output.joinpath("group_posts.json"), "w", encoding="utf-8") as file:
-        json.dump(group_data, file, indent=2, ensure_ascii=False)
-
-    print("Scraping completed! Check ./results directory for output files")
+        scraper.BASE_CONFIG.update(tags=["facebook-scraper"], correlation_id=f"example-{uuid4().hex}")
+        if name == "scrape_facebook_events":
+            return await scraper.scrape_facebook_events(**inputs)
+        if name == "scrape_facebook_page":
+            return await scraper.scrape_facebook_page(**inputs)
+        if name == "scrape_group_posts":
+            return await scraper.scrape_group_posts(**inputs)
+        if name == "scrape_marketplace_listings":
+            return await scraper.scrape_marketplace_listings(**inputs)
+        raise ValueError(f"Unknown function: {name}")
 
 
 if __name__ == "__main__":
-    asyncio.run(run())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("function", choices=Example.describe())
+    parser.add_argument("inputs", help="JSON object with the function's named arguments")
+    args = parser.parse_args()
+    try:
+        values = json.loads(args.inputs)
+        Example.validate(args.function, values)
+    except (TypeError, ValueError) as exc:
+        parser.error(str(exc))
+    if not os.getenv("SCRAPFLY_KEY"):
+        parser.error("Set SCRAPFLY_KEY in your environment")
+    with redirect_stdout(sys.stderr):
+        result = asyncio.run(Scraper.run(args.function, values))
+    print(json.dumps(result, default=Scraper.encode, indent=2, ensure_ascii=False))
