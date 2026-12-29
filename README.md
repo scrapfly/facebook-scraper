@@ -47,8 +47,8 @@ Each JSON Schema lists common fields. A page may omit some of them.
   "items": {
     "type": "object",
     "properties": {
-      "id": {"type": "string"},
-      "title": {"type": "string"},
+      "id": {"type": ["string", "null"]},
+      "title": {"type": ["string", "null"]},
       "price": {"type": "string"},
       "location": {"type": "string"},
       "is_sold": {"type": "boolean"},
@@ -59,7 +59,10 @@ Each JSON Schema lists common fields. A page may omit some of them.
       "category_id": {"type": ["string", "null"]},
       "seller": {
         "type": ["object", "null"],
-        "properties": {"name": {"type": "string"}, "id": {"type": ["string", "null"]}}
+        "properties": {
+          "name": {"type": ["string", "null"]},
+          "id": {"type": ["string", "null"]}
+        }
       }
     }
   }
@@ -75,11 +78,11 @@ Each JSON Schema lists common fields. A page may omit some of them.
   "items": {
     "type": "object",
     "properties": {
-      "id": {"type": "string"},
-      "title": {"type": "string"},
-      "date": {"type": "string"},
+      "id": {"type": ["string", "null"]},
+      "title": {"type": ["string", "null"]},
+      "date": {"type": ["string", "null"]},
       "location": {"type": "string"},
-      "url": {"type": "string"},
+      "url": {"type": ["string", "null"]},
       "start_timestamp": {"type": ["integer", "null"]},
       "is_online": {"type": "boolean"},
       "event_kind": {"type": ["string", "null"]},
@@ -119,11 +122,11 @@ Each JSON Schema lists common fields. A page may omit some of them.
   "items": {
     "type": "object",
     "properties": {
-      "name": {"type": "string"},
-      "username": {"type": "string"},
-      "url": {"type": "string"},
-      "page_id": {"type": "string"},
-      "category": {"type": "string"},
+      "name": {"type": ["string", "null"]},
+      "username": {"type": ["string", "null"]},
+      "url": {"type": ["string", "null"]},
+      "page_id": {"type": ["string", "null"]},
+      "category": {"type": ["string", "null"]},
       "intro": {"type": ["string", "null"]},
       "likes": {"type": ["integer", "null"]},
       "talking_about": {"type": ["integer", "null"]},
@@ -161,7 +164,7 @@ Each JSON Schema lists common fields. A page may omit some of them.
       "group_url": {"type": "string"},
       "posted_at": {"type": ["string", "null"]},
       "text": {"type": ["string", "null"]},
-      "author": {"type": "string"},
+      "author": {"type": ["string", "null"]},
       "reactions": {"type": ["integer", "null"]},
       "comments": {"type": ["integer", "null"]},
       "shares": {"type": ["integer", "null"]},
